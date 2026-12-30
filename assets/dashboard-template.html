@@ -30,6 +30,13 @@ button:active{opacity:.8}.foot{text-align:center;color:var(--muted);font-size:12
 <circle cx="100" cy="100" r="6" fill="var(--text)"/></svg>
 <div class="score" id="score">–</div><div class="level" id="level"></div><div class="advice" id="advice"></div></div>
 <div class="card" id="bars"></div>
+<div class="card"><details><summary style="cursor:pointer;font-size:15px;font-weight:600">手动修正数据</summary>
+<div style="margin-top:14px;font-size:14px;line-height:2.2">
+上下文占用 <input id="inCtx" type="range" min="0" max="100" style="width:45%"> <span id="ctxVal"></span><br>
+交互轮数 <input id="inTurns" type="number" min="0" style="width:70px">　
+话题数量 <input id="inTopics" type="number" min="0" style="width:60px">　
+模式 <select id="inMode"><option value="0.85">宽松</option><option value="1">普通</option><option value="1.15">严格</option></select>
+</div></details></div>
 <div class="card"><div class="notes" id="notes"></div></div>
 <div class="card" id="handoverCard" style="display:none"><h1 style="font-size:16px">一键无损交接备忘录</h1>
 <pre id="handover"></pre><button id="copy">复制交接备忘录</button></div>
@@ -47,6 +54,25 @@ if(D){
    $("needle").style.transform=`rotate(${-90+D.total*1.8}deg)`; });
  $("bars").innerHTML=D.parts.map(p=>`<div class="bar-row"><div class="bar-head"><span>${p.label}</span><span>${p.unknown?"未知":p.score+" / "+p.max}</span></div><div class="bar"><i style="width:${p.unknown?0:p.score/p.max*100}%"></i></div></div>`).join("");
  $("notes").textContent=D.basis;
+ const inp=D.inputs||{}; let anomalyScore=(D.parts[1]&&!D.parts[1].unknown)?D.parts[1].score:null;
+ $("inCtx").value=inp.context_percent??0; $("inTurns").value=inp.turns??0; $("inTopics").value=inp.topics??1;
+ $("inMode").value=String(inp.mode_factor||1);
+ const LEVELS=[[24,"🟢","状态良好","正常使用，继续当前任务。"],[44,"🟡","轻度疲劳","重新确认关键要求。"],[64,"🟠","需要注意","整理重要信息，准备交接。"],[84,"🔴","高风险","建议拆分任务或开启新对话。"],[100,"⚫","极限状态","优先生成交接文档，切换新对话。"]];
+ function ctxScore(p){const x=p/100;return x<=.7?50*Math.pow(x/.7,1.6)*.62:50*(.62+.38*Math.pow((x-.7)/.3,.75));}
+ function recalc(){ const pct=+$("inCtx").value,turns=+$("inTurns").value||0,topics=+$("inTopics").value||0;
+   $("ctxVal").textContent=pct+"%";
+   const cs=ctxScore(pct), ls=12*Math.min(1,Math.log1p(turns)/Math.log1p(200))+8*Math.min(1,Math.max(0,topics-1)/7);
+   const known=50+20+(anomalyScore==null?0:30), raw=cs+ls+(anomalyScore||0);
+   const total=Math.min(100,Math.round(raw/known*100*+$("inMode").value));
+   const lv=LEVELS.find(l=>total<=l[0]);
+   $("score").textContent=total; $("level").textContent=lv[1]+" "+lv[2]; $("advice").textContent=lv[3];
+   $("arc").style.strokeDashoffset=267*(1-total/100);
+   $("needle").style.transform=`rotate(${-90+total*1.8}deg)`;
+   const parts=[["上下文占用 "+pct+"%",cs,50],["异常表现",anomalyScore,30],["长度与话题",ls,20]];
+   $("bars").innerHTML=parts.map(p=>`<div class="bar-row"><div class="bar-head"><span>${p[0]}</span><span>${p[1]==null?"未知":p[1].toFixed(1)+" / "+p[2]}</span></div><div class="bar"><i style="width:${p[1]==null?0:p[1]/p[2]*100}%"></i></div></div>`).join("");
+ }
+ ["inCtx","inTurns","inTopics","inMode"].forEach(id=>$(id).addEventListener("input",recalc));
+ $("ctxVal").textContent=($("inCtx").value)+"%";
  if(D.handover_text){ $("handoverCard").style.display=""; $("handover").textContent=D.handover_text;
    $("copy").onclick=async()=>{ try{await navigator.clipboard.writeText(D.handover_text);$("copy").textContent="已复制 ✓";}
      catch(e){ const r=document.createRange();r.selectNode($("handover"));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy");$("copy").textContent="已复制 ✓"; } }; }

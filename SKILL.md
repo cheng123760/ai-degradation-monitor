@@ -1,9 +1,6 @@
 ---
 name: ai-degradation-monitor
 description: Assess conversation context burden and answer-quality degradation risk （降智预警 / context-rot check). Use when the user says 「状态检测」「测一下」「你降智了吗」, "are you degrading", "context check", or asks whether the conversation is getting too long, mixed, or error-prone. Scores 0-100, explains the basis, suggests next steps, and outputs a filled HTML dashboard plus handover memo when possible. Unknown data stays unknown, never fabricated.
-version: 1.0.0
-author: Steven Cen (stevencen)
-license: MIT
 ---
 
 # AI 降智预警器 / AI Degradation Monitor
@@ -70,6 +67,11 @@ python3 scripts/render_dashboard.py assessment.json -o degradation-report.html
 ## 原则
 
 - 读不到的数据标未知，禁止虚构；估算必须标注。
-- 自评异常要举具体例子，不许笼统说"没有异常"。
+- 自评异常要举具体例子，不许笼统说"没有异常"；每项标为轻微/明显的异常，必须附一句对话证据（引用或转述当时发生了什么），没有证据就标 0 并说明未观察到。
+- 可选金丝雀模式：用户要求持续监测时，约定每轮回复首行带一个固定标记（如 `ctx ok / ctx aging / ctx thin`）；标记消失、轮次重置或自评变 thin 时，主动触发一次完整评估。
 - 每次评估说明评分依据和具体改善建议。
 - 不向外部发送、不持久保存用户的输入数据。
+
+---
+
+v1.1.0 · MIT © Steven Cen (stevencen) · https://github.com/cheng123760/ai-degradation-monitor

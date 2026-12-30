@@ -31,7 +31,30 @@ def context_score(pct):  # 0-50, non-linear, accelerates after 70%
         return 50 * (x / 0.7) ** 1.6 * 0.62
     return 50 * (0.62 + 0.38 * ((x - 0.7) / 0.3) ** 0.75)
 
+def _num(a, key, lo, hi):
+    v = a.get(key)
+    if v is None: return None
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        sys.exit(f"error: {key} must be a number or null, got {v!r}")
+    if not lo <= v <= hi:
+        sys.exit(f"error: {key} must be between {lo} and {hi}, got {v}")
+    return v
+
 def assess(a):
+    if not isinstance(a, dict): sys.exit("error: assessment must be a JSON object")
+    a = dict(a)
+    a["context_percent"] = _num(a, "context_percent", 0, 100)
+    a["turns"] = _num(a, "turns", 0, 100000)
+    a["topics"] = _num(a, "topics", 0, 1000)
+    if a.get("mode", "normal") not in MODES:
+        sys.exit(f"error: mode must be one of {list(MODES)}")
+    an = a.get("anomalies")
+    if an is not None:
+        if not isinstance(an, dict): sys.exit("error: anomalies must be an object or null")
+        for k, v in an.items():
+            if k not in ANOMALIES: sys.exit(f"error: unknown anomaly {k!r}")
+            if isinstance(v, bool) or not isinstance(v, int) or v not in (0, 1, 2):
+                sys.exit(f"error: anomalies.{k} must be 0, 1 or 2, got {v!r}")
     parts, basis, known_max, raw = [], [], 0, 0.0
     pct = a.get("context_percent")
     if pct is None:
@@ -82,6 +105,8 @@ def assess(a):
     return {"total": total, "emoji": emoji, "level": level, "advice": advice,
             "confidence": confidence, "mode_label": mode_label, "parts": parts,
             "basis": "\n".join(basis), "handover_text": handover_text,
+            "inputs": {"context_percent": pct, "turns": turns, "topics": topics,
+                       "mode_factor": factor},
             "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M")}
 
 def main():
@@ -90,7 +115,8 @@ def main():
     args = ap.parse_args()
     data = assess(json.loads(Path(args.assessment).read_text(encoding="utf-8")))
     template = (Path(__file__).parent.parent / "assets" / "dashboard-template.html").read_text(encoding="utf-8")
-    html = template.replace("/*__ASSESSMENT__*/null", json.dumps(data, ensure_ascii=False))
+    payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+    html = template.replace("/*__ASSESSMENT__*/null", payload)
     Path(args.out).write_text(html, encoding="utf-8")
     print(f"{data['emoji']} {data['total']} 分｜{data['level']}（置信度{data['confidence']}）→ {args.out}")
 
