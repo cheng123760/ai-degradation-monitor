@@ -97,6 +97,11 @@ def assess(a):
     if a.get("notes"):
         basis.append(a["notes"])
     emoji, level, advice = next((e, l, adv) for cap, e, l, adv in LEVELS if total <= cap)
+    basis_en = []
+    for part in parts:
+        label = part["label"].replace("上下文占用", "Context usage").replace("异常表现", "Anomalies").replace("长度与话题", "Length & topics")
+        basis_en.append(f"{label}: {'unknown' if part['unknown'] else str(part['score']) + '/' + str(part['max'])}")
+    basis_en.append(f"Confidence: {{'高':'High','中':'Medium','低':'Low'}}[confidence]. Unknown inputs are excluded and the score rescaled; nothing is fabricated.")
     handover_text = ""
     if a.get("handover"):
         h = a["handover"]
@@ -104,7 +109,8 @@ def assess(a):
             f"## {label}\n{h.get(k, '（待补充）')}" for k, label in HANDOVER_KEYS)
     return {"total": total, "emoji": emoji, "level": level, "advice": advice,
             "confidence": confidence, "mode_label": mode_label, "parts": parts,
-            "basis": "\n".join(basis), "handover_text": handover_text,
+            "basis": "\n".join(basis), "basis_en": "\n".join(basis_en),
+            "handover_text": handover_text,
             "inputs": {"context_percent": pct, "turns": turns, "topics": topics,
                        "mode_factor": factor},
             "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M")}

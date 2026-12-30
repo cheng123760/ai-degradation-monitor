@@ -10,7 +10,7 @@
 .card{background:var(--card);border-radius:20px;padding:24px;margin-bottom:16px;box-shadow:0 2px 16px rgba(0,0,0,.06)}
 h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px}
 .gauge{display:block;margin:8px auto 0;max-width:320px;width:100%}
-.score{text-align:center;font-size:52px;font-weight:700;line-height:1;margin-top:-64px}
+.score{text-align:center;font-size:52px;font-weight:700;line-height:1;margin-top:-38px}
 .level{text-align:center;font-size:17px;font-weight:600;margin-top:6px}
 .advice{text-align:center;color:var(--muted);font-size:14px;margin-top:4px}
 .bar-row{margin:14px 0}.bar-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
@@ -28,19 +28,19 @@ button:active{opacity:.8}.foot{text-align:center;color:var(--muted);font-size:12
 <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#30d158"/><stop offset=".45" stop-color="#ffd60a"/><stop offset=".7" stop-color="#ff9f0a"/><stop offset="1" stop-color="#ff453a"/></linearGradient></defs>
 <path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="#e5e5ea" stroke-width="14" stroke-linecap="round"/>
 <path id="arc" d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267" style="transition:stroke-dashoffset 1s ease"/>
-<line id="needle" x1="100" y1="100" x2="100" y2="38" stroke="var(--text)" stroke-width="3" stroke-linecap="round" style="transform-origin:100px 100px;transition:transform 1s ease"/>
+<line id="needle" x1="100" y1="100" x2="100" y2="56" stroke="var(--text)" stroke-width="3" stroke-linecap="round" style="transform-origin:100px 100px;transition:transform 1s ease"/>
 <circle cx="100" cy="100" r="6" fill="var(--text)"/></svg>
 <div class="score" id="score">–</div><div class="level" id="level"></div><div class="advice" id="advice"></div></div>
 <div class="card" id="bars"></div>
-<div class="card"><details><summary style="cursor:pointer;font-size:15px;font-weight:600">手动修正数据</summary>
+<div class="card"><details><summary id="adjTitle" style="cursor:pointer;font-size:15px;font-weight:600">手动修正数据</summary>
 <div style="margin-top:14px;font-size:14px;line-height:2.2">
-上下文占用 <input id="inCtx" type="range" min="0" max="100" style="width:45%"> <span id="ctxVal"></span><br>
-交互轮数 <input id="inTurns" type="number" min="0" style="width:70px">　
-话题数量 <input id="inTopics" type="number" min="0" style="width:60px">　
-模式 <select id="inMode"><option value="0.85">宽松</option><option value="1">普通</option><option value="1.15">严格</option></select>
+<span id="lblCtx">上下文占用</span> <input id="inCtx" type="range" min="0" max="100" style="width:45%"> <span id="ctxVal"></span><br>
+<span id="lblTurns">交互轮数</span> <input id="inTurns" type="number" min="0" style="width:70px">　
+<span id="lblTopics">话题数量</span> <input id="inTopics" type="number" min="0" style="width:60px">　
+<span id="lblMode">模式</span> <select id="inMode"><option value="0.85">宽松</option><option value="1">普通</option><option value="1.15">严格</option></select>
 </div></details></div>
 <div class="card"><div class="notes" id="notes"></div></div>
-<div class="card" id="handoverCard" style="display:none"><h1 style="font-size:16px">一键无损交接备忘录</h1>
+<div class="card" id="handoverCard" style="display:none"><h1 id="handoverTitle" style="font-size:16px">一键无损交接备忘录</h1>
 <pre id="handover"></pre><button id="copy">复制交接备忘录</button></div>
 <div class="card"><button id="cardBtn" style="margin:0">下载分享卡片 (SVG)</button></div>
 <div class="foot" id="foot">自定义风险参考，非官方模型智力指标 · 本地计算，不保存输入</div>
@@ -73,6 +73,7 @@ if(D){
    $("needle").style.transform=`rotate(${-90+total*1.8}deg)`;
    const parts=[["上下文占用 "+pct+"%",cs,50],["异常表现",anomalyScore,30],["长度与话题",ls,20]];
    $("bars").innerHTML=parts.map(p=>`<div class="bar-row"><div class="bar-head"><span>${p[0]}</span><span>${p[1]==null?"未知":p[1].toFixed(1)+" / "+p[2]}</span></div><div class="bar"><i style="width:${p[1]==null?0:p[1]/p[2]*100}%"></i></div></div>`).join("");
+   if(typeof en!=="undefined"&&en)applyLang();
  }
  ["inCtx","inTurns","inTopics","inMode"].forEach(id=>$(id).addEventListener("input",recalc));
  $("ctxVal").textContent=($("inCtx").value)+"%";
@@ -83,9 +84,31 @@ if(D){
    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" font-family="sans-serif"><rect width="640" height="360" rx="24" fill="#1c1c1e"/><text x="48" y="80" font-size="26" font-weight="700" fill="#f5f5f7">AI 降智预警器</text><text x="48" y="210" font-size="110" font-weight="700" fill="#f5f5f7">${total}</text><text x="48" y="262" font-size="30" fill="#f5f5f7">${lv}</text><text x="48" y="316" font-size="17" fill="#98989f">github.com/cheng123760/ai-degradation-monitor</text></svg>`;
    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
    a.download="degradation-card.svg"; a.click(); };
- let en=false; $("lang").onclick=()=>{ en=!en; $("lang").textContent=en?"中文":"EN";
+ let en=false;
+ const EN_LEVEL={"状态良好":["Healthy","Continue as normal."],"轻度疲劳":["Mild fatigue","Re-confirm key requirements."],"需要注意":["Caution","Organize key info, prepare handover."],"高风险":["High risk","Split the task or start a new conversation."],"极限状态":["Limit","Generate handover memo first, switch conversations."]};
+ const EN_BAR={"上下文占用":"Context usage","异常表现":"Anomalies","长度与话题":"Length & topics"};
+ function applyLang(){ $("lang").textContent=en?"中文":"EN";
    $("title").textContent=en?"AI Degradation Monitor":"AI 降智预警器";
    $("cardBtn").textContent=en?"Download share card (SVG)":"下载分享卡片 (SVG)";
-   $("foot").textContent=en?"Custom risk reference, not an official metric · local only, nothing stored":"自定义风险参考，非官方模型智力指标 · 本地计算，不保存输入"; };
+   $("adjTitle").textContent=en?"Adjust data manually":"手动修正数据";
+   $("lblCtx").textContent=en?"Context":"上下文占用";
+   $("lblTurns").textContent=en?"Turns":"交互轮数";
+   $("lblTopics").textContent=en?"Topics":"话题数量";
+   $("lblMode").textContent=en?"Mode":"模式";
+   $("handoverTitle").textContent=en?"Lossless handover memo":"一键无损交接备忘录";
+   $("foot").textContent=en?"Custom risk reference, not an official metric · local only, nothing stored":"自定义风险参考，非官方模型智力指标 · 本地计算，不保存输入";
+   const conf={"高":"High","中":"Medium","低":"Low"}[D.confidence]||D.confidence;
+   const modeEn={"宽松":"Loose","普通":"Normal","严格":"Strict"}[D.mode_label]||D.mode_label;
+   $("meta").textContent=en?`Confidence: ${conf} · Mode: ${modeEn} · ${D.generated_at}`:`置信度：${D.confidence} · 模式：${D.mode_label} · ${D.generated_at}`;
+   const curLv=$("level").textContent.replace(/^\S+\s/,"");
+   if(en&&EN_LEVEL[curLv]){ $("level").textContent=$("level").textContent.split(" ")[0]+" "+EN_LEVEL[curLv][0]; $("advice").textContent=EN_LEVEL[curLv][1]; }
+   if(!en){ recalc(); }
+   document.querySelectorAll("#bars .bar-head span:first-child").forEach(el=>{
+     for(const k in EN_BAR){ if(el.textContent.startsWith(k)) el.textContent=el.textContent.replace(k,EN_BAR[k]);
+       else if(el.textContent.startsWith(EN_BAR[k])&&!en) el.textContent=el.textContent.replace(EN_BAR[k],k); }});
+   $("notes").textContent=en?(D.basis_en||D.basis):D.basis;
+   const cp=$("copy"); if(cp) cp.textContent=en?"Copy handover memo":"复制交接备忘录";
+ }
+ $("lang").onclick=()=>{ en=!en; applyLang(); };
 }
 </script></body></html>
