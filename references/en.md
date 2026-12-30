@@ -43,7 +43,7 @@ python3 scripts/render_dashboard.py assessment.json -o degradation-report.html
 
 Hand the HTML file to the user and summarize score, band, main deductions, and advice in a few sentences. Zero dependencies (Python 3 stdlib), fully local.
 
-If context usage is not exposed, do not just mark it unknown: agents with a shell first run `scripts/analyze_transcript.py --find-latest --window <window-size>`, which auto-locates the newest WorkBuddy (`~/.workbuddy/projects/`), Codex, or Claude session transcript, counts real turns, and estimates tokens (label the estimate, confidence medium). Only mark unknown if no transcript is found.
+If context usage is not exposed, do not just mark it unknown: agents with a shell first run `scripts/analyze_transcript.py --find-latest --window <window-size>`, which auto-locates the newest WorkBuddy (`~/.workbuddy/projects/`), Codex, or Claude session transcript, counts real turns, and estimates tokens (label the estimate, confidence medium). If the window size is unknown, take the model name from the system prompt (e.g. 'powered by X') and pass `--model <name>`; it matches native windows in `references/model-windows.json`. If unlisted, ask the user once and save to `~/.config/ai-degradation-monitor.json`. Platforms may cap below native; a visible platform limit wins. Only mark unknown if no transcript is found.
 
 **Chat-only agents**: output score, band, rationale, advice, plus one importable line:
 

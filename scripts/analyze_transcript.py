@@ -34,6 +34,9 @@ def main():
                          "~/.codex/sessions, ~/.claude/projects")
     ap.add_argument("--window", type=int, default=None,
                     help="model context window in tokens, if known")
+    ap.add_argument("--model", default=None,
+                    help="model name (e.g. from 'powered by X' line); window looked up "
+                         "in references/model-windows.json and ~/.config/ai-degradation-monitor.json")
     args = ap.parse_args()
     if args.find_latest or not args.transcript:
         import glob, os
@@ -64,6 +67,20 @@ def main():
         for t in texts(rec):
             chars += len(t)
             est += estimate_tokens(t)
+    if not args.window and args.model:
+        import os
+        name = args.model.lower()
+        cfg = Path(os.path.expanduser("~/.config/ai-degradation-monitor.json"))
+        if cfg.exists():
+            saved = json.loads(cfg.read_text(encoding="utf-8")).get("model_windows", {})
+            args.window = saved.get(args.model) or saved.get(name)
+        if not args.window:
+            table = json.loads((Path(__file__).parent.parent / "references" /
+                                "model-windows.json").read_text(encoding="utf-8"))
+            for pat, win in table["patterns"]:
+                if pat in name:
+                    args.window = win
+                    break
     pct = round(min(100, est / args.window * 100), 1) if args.window else None
     print(json.dumps({
         "context_percent": pct, "turns": turns or None, "topics": None,
