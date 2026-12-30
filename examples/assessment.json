@@ -1,0 +1,1 @@
+{"anomalies":{"contradiction":0,"drift":0,"forgot":1,"perfunctory":0,"repeat_error":1,"uncorrected":0},"context_percent":43,"handover":{"data":"重要数据、链接和文件","done":"已完成的工作","next":"下一步应该执行的操作","pending":"尚未完成的事项","pitfalls":"已经踩过的坑及解决方案","preferences":"用户偏好和硬性要求","task":"当前任务及最终目标"},"mode":"normal","notes":"上下文为运行环境真实读数；两次小失误均已当场纠正。","topics":4,"turns":58}

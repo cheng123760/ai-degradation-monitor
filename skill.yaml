@@ -1,0 +1,8 @@
+name: ai_degradation_monitor
+title: AI 降智预警器
+description: Assess conversation context burden and answer-quality degradation risk on a 0-100 scale (context 50, anomalies 30, length/topics 20), explain the basis, and output a filled HTML dashboard plus handover memo. Trigger phrases 状态检测 / 测一下 / 你降智了吗. Unknown data stays unknown, never fabricated.
+category: Productivity
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
