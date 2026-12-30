@@ -104,8 +104,8 @@ if(D){
    if(en&&EN_LEVEL[curLv]){ $("level").textContent=$("level").textContent.split(" ")[0]+" "+EN_LEVEL[curLv][0]; $("advice").textContent=EN_LEVEL[curLv][1]; }
    if(!en){ recalc(); }
    document.querySelectorAll("#bars .bar-head span:first-child").forEach(el=>{
-     for(const k in EN_BAR){ if(el.textContent.startsWith(k)) el.textContent=el.textContent.replace(k,EN_BAR[k]);
-       else if(el.textContent.startsWith(EN_BAR[k])&&!en) el.textContent=el.textContent.replace(EN_BAR[k],k); }});
+     for(const k in EN_BAR){ if(en&&el.textContent.startsWith(k)) el.textContent=el.textContent.replace(k,EN_BAR[k]);
+       else if(!en&&el.textContent.startsWith(EN_BAR[k])) el.textContent=el.textContent.replace(EN_BAR[k],k); }});
    $("notes").textContent=en?(D.basis_en||D.basis):D.basis;
    const cp=$("copy"); if(cp) cp.textContent=en?"Copy handover memo":"复制交接备忘录";
  }
