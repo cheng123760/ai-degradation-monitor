@@ -52,7 +52,7 @@ description: Assess conversation context burden and answer-quality degradation r
 python3 scripts/render_dashboard.py assessment.json -o degradation-report.html
 ```
 
-可选：`scripts/analyze_transcript.py <session.jsonl> --window 200000` 可从 Codex/Claude 会话记录解析真实轮数并粗估 token 量（估算须标注）。
+上下文占用读不到时**不要直接标未知就完事**：有 shell 的 agent 先跑 `scripts/analyze_transcript.py --find-latest --window <窗口大小>`，它会自动定位 WorkBuddy（`~/.workbuddy/projects/`）、Codex、Claude 的最新会话记录，算真实轮数并粗估 token 量（估算须标注、置信度降为中）。只有脚本也找不到记录时才标未知。
 
 把生成的 HTML 文件交给用户（附上或给出路径），并在对话里用三五句话汇报总分、等级、主要扣分项和建议。脚本零依赖（Python 3 标准库），所有计算本地完成。
 

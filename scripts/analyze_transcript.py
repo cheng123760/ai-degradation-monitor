@@ -27,10 +27,24 @@ def texts(obj):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("transcript")
+    ap.add_argument("transcript", nargs="?", default=None,
+                    help="session .jsonl; omit with --find-latest")
+    ap.add_argument("--find-latest", action="store_true",
+                    help="auto-locate newest session file under ~/.workbuddy/projects, "
+                         "~/.codex/sessions, ~/.claude/projects")
     ap.add_argument("--window", type=int, default=None,
                     help="model context window in tokens, if known")
     args = ap.parse_args()
+    if args.find_latest or not args.transcript:
+        import glob, os
+        cands = []
+        for pat in ("~/.workbuddy/projects/**/*.jsonl", "~/.codex/sessions/**/*.jsonl",
+                    "~/.claude/projects/**/*.jsonl"):
+            cands += glob.glob(os.path.expanduser(pat), recursive=True)
+        if not cands:
+            sys.exit("error: no session transcript found in known locations; pass a path")
+        args.transcript = max(cands, key=os.path.getmtime)
+        print(f"# transcript: {args.transcript}", file=sys.stderr)
     turns, chars, est = 0, 0, 0
     for line in Path(args.transcript).read_text(encoding="utf-8", errors="ignore").splitlines():
         line = line.strip()

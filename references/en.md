@@ -43,7 +43,7 @@ python3 scripts/render_dashboard.py assessment.json -o degradation-report.html
 
 Hand the HTML file to the user and summarize score, band, main deductions, and advice in a few sentences. Zero dependencies (Python 3 stdlib), fully local.
 
-Optional: `scripts/analyze_transcript.py <session.jsonl>` counts real turns and estimates tokens from a Codex/Claude session transcript.
+If context usage is not exposed, do not just mark it unknown: agents with a shell first run `scripts/analyze_transcript.py --find-latest --window <window-size>`, which auto-locates the newest WorkBuddy (`~/.workbuddy/projects/`), Codex, or Claude session transcript, counts real turns, and estimates tokens (label the estimate, confidence medium). Only mark unknown if no transcript is found.
 
 **Chat-only agents**: output score, band, rationale, advice, plus one importable line:
 
