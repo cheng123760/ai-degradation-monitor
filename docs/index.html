@@ -10,7 +10,7 @@
 .card{background:var(--card);border-radius:20px;padding:24px;margin-bottom:16px;box-shadow:0 2px 16px rgba(0,0,0,.06)}
 h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px}
 .gauge{display:block;margin:8px auto 0;max-width:320px;width:100%}
-.score{text-align:center;font-size:52px;font-weight:700;line-height:1;margin-top:-38px}
+.score{text-align:center;font-size:52px;font-weight:700;line-height:1;margin-top:-14px}
 .level{text-align:center;font-size:17px;font-weight:600;margin-top:6px}
 .advice{text-align:center;color:var(--muted);font-size:14px;margin-top:4px}
 .bar-row{margin:14px 0}.bar-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
@@ -29,7 +29,7 @@ button:active{opacity:.8}.foot{text-align:center;color:var(--muted);font-size:12
 <path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="#e5e5ea" stroke-width="14" stroke-linecap="round"/>
 <path id="arc" d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267" style="transition:stroke-dashoffset 1s ease"/>
 <line id="needle" x1="100" y1="100" x2="100" y2="56" stroke="var(--text)" stroke-width="3" stroke-linecap="round" style="transform-origin:100px 100px;transition:transform 1s ease"/>
-<circle cx="100" cy="100" r="6" fill="var(--text)"/></svg>
+<circle cx="100" cy="100" r="4.5" fill="var(--text)"/></svg>
 <div class="score" id="score">–</div><div class="level" id="level"></div><div class="advice" id="advice"></div></div>
 <div class="card" id="bars"></div>
 <div class="card"><details><summary id="adjTitle" style="cursor:pointer;font-size:15px;font-weight:600">手动修正数据</summary>
@@ -46,7 +46,7 @@ button:active{opacity:.8}.foot{text-align:center;color:var(--muted);font-size:12
 <div class="foot" id="foot">自定义风险参考，非官方模型智力指标 · 本地计算，不保存输入</div>
 </div>
 <script>
-const D={"total": 32, "emoji": "🟡", "level": "轻度疲劳", "advice": "重新确认关键要求。", "confidence": "高", "mode_label": "普通", "parts": [{"label": "上下文占用 43%", "score": 14.2, "max": 50, "unknown": false}, {"label": "异常表现", "score": 5.0, "max": 30, "unknown": false}, {"label": "长度与话题", "score": 12.7, "max": 20, "unknown": false}], "basis": "上下文占用 43%，非线性计分 14.2/50，未到 70% 加速区。\n异常表现 5.0/30：忘记之前明确交代的要求(轻微)、重复犯相同的错误(轻微)。\n长度与话题 12.7/20（58 轮，4 个话题）。\n上下文为运行环境真实读数；两次小失误均已当场纠正。", "basis_en": "Context usage 43%: 14.2/50\nAnomalies: 5.0/30\nLength & topics: 12.7/20\nConfidence: {'高':'High','中':'Medium','低':'Low'}[confidence]. Unknown inputs are excluded and the score rescaled; nothing is fabricated.", "handover_text": "【交接备忘录】降智预警 32 分 🟡轻度疲劳\n\n## 当前任务及最终目标\n当前任务及最终目标\n\n## 已完成的工作\n已完成的工作\n\n## 尚未完成的事项\n尚未完成的事项\n\n## 我的个人偏好和硬性要求\n用户偏好和硬性要求\n\n## 重要数据、链接和文件\n重要数据、链接和文件\n\n## 已经踩过的坑及解决方案\n已经踩过的坑及解决方案\n\n## 下一步应该执行的操作\n下一步应该执行的操作", "inputs": {"context_percent": 43, "turns": 58, "topics": 4, "mode_factor": 1.0}, "generated_at": "2026-12-30 11:36"};
+const D={"total": 32, "emoji": "🟡", "level": "轻度疲劳", "advice": "重新确认关键要求。", "confidence": "高", "mode_label": "普通", "parts": [{"label": "上下文占用 43%", "score": 14.2, "max": 50, "unknown": false}, {"label": "异常表现", "score": 5.0, "max": 30, "unknown": false}, {"label": "长度与话题", "score": 12.7, "max": 20, "unknown": false}], "basis": "上下文占用 43%，非线性计分 14.2/50，未到 70% 加速区。\n异常表现 5.0/30：忘记之前明确交代的要求(轻微)、重复犯相同的错误(轻微)。\n长度与话题 12.7/20（58 轮，4 个话题）。\n上下文为运行环境真实读数；两次小失误均已当场纠正。", "basis_en": "Context usage 43%: 14.2/50\nAnomalies: 5.0/30\nLength & topics: 12.7/20\nConfidence: {'高':'High','中':'Medium','低':'Low'}[confidence]. Unknown inputs are excluded and the score rescaled; nothing is fabricated.", "handover_text": "【交接备忘录】降智预警 32 分 🟡轻度疲劳\n\n## 当前任务及最终目标\n当前任务及最终目标\n\n## 已完成的工作\n已完成的工作\n\n## 尚未完成的事项\n尚未完成的事项\n\n## 我的个人偏好和硬性要求\n用户偏好和硬性要求\n\n## 重要数据、链接和文件\n重要数据、链接和文件\n\n## 已经踩过的坑及解决方案\n已经踩过的坑及解决方案\n\n## 下一步应该执行的操作\n下一步应该执行的操作", "inputs": {"context_percent": 43, "turns": 58, "topics": 4, "mode_factor": 1.0}, "generated_at": "2026-12-30 11:38"};
 const $=id=>document.getElementById(id);
 if(D){
  $("meta").textContent=`置信度：${D.confidence} · 模式：${D.mode_label} · ${D.generated_at}`;
