@@ -85,8 +85,8 @@ def main():
     print(json.dumps({
         "context_percent": pct, "turns": turns or None, "topics": None,
         "mode": "normal", "anomalies": None,
-        "notes": (f"轮数与 token 量来自会话记录解析：约 {est:,} tokens（字符粗估，非真实占用读数）"
-                  + (f"，按 {args.window:,} 窗口估算占用 {pct}%，置信度中。" if pct is not None
+        "notes": (f"轮数与 token 量来自会话记录解析：约 {est:,} tokens（字符粗估下限：不含系统提示/工具定义/图片，真实占用只会更高）"
+                  + (f"，按 {args.window:,} 窗口估算占用至少 {pct}%，置信度中；若平台窗口小于原生值，占用与分数都会更高。" if pct is not None
                      else "，未提供窗口大小，占用率未知。")
                   + "话题数与异常表现需 agent 自评补充。"),
     }, ensure_ascii=False, indent=1))

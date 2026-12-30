@@ -84,6 +84,12 @@ def assess(a):
             s += 12 * min(1.0, math.log1p(turns) / math.log1p(200)); desc.append(f"{turns} 轮")
         if topics is not None:
             s += 8 * min(1.0, max(0, topics - 1) / 7); desc.append(f"{topics} 个话题")
+        # Dampen by context pressure: length/topics partly duplicates context
+        # occupancy, so at low occupancy it counts at 35%, rising to full at 100%.
+        if pct is not None:
+            factor_lt = 0.35 + 0.65 * min(1.0, pct / 100)
+            s *= factor_lt
+            desc.append(f"按上下文压力×{factor_lt:.2f}折算，防重复计分")
         raw += s; known_max += 20
         parts.append({"label": "长度与话题", "score": round(s, 1), "max": 20, "unknown": False})
         basis.append(f"长度与话题 {s:.1f}/20（{'，'.join(desc)}）。")

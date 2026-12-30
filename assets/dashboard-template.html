@@ -64,7 +64,7 @@ if(D){
  function ctxScore(p){const x=p/100;return x<=.7?50*Math.pow(x/.7,1.6)*.62:50*(.62+.38*Math.pow((x-.7)/.3,.75));}
  function recalc(){ const pct=+$("inCtx").value,turns=+$("inTurns").value||0,topics=+$("inTopics").value||0;
    $("ctxVal").textContent=pct+"%";
-   const cs=ctxScore(pct), ls=12*Math.min(1,Math.log1p(turns)/Math.log1p(200))+8*Math.min(1,Math.max(0,topics-1)/7);
+   const cs=ctxScore(pct), ls=(12*Math.min(1,Math.log1p(turns)/Math.log1p(200))+8*Math.min(1,Math.max(0,topics-1)/7))*(0.35+0.65*Math.min(1,pct/100));
    const known=50+20+(anomalyScore==null?0:30), raw=cs+ls+(anomalyScore||0);
    const total=Math.min(100,Math.round(raw/known*100*+$("inMode").value));
    const lv=LEVELS.find(l=>total<=l[0]);

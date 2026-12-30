@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.0 — 2026-12-30
+- 长度与话题分按上下文压力折算（占用低时只算 35%），防与上下文重复计分；大窗口下不再虚高
+- token 粗估明确标注为下限；模型窗口对照表 + --model 自动查表
+
 ## v1.2.0 — 2026-12-30
 - 在线演示（GitHub Pages，docs/index.html）
 - 英文版指令 references/en.md；assessment.schema.json
