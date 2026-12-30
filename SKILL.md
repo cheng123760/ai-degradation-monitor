@@ -1,6 +1,6 @@
 ---
 name: ai-degradation-monitor
-description: Assess conversation context burden and answer-quality degradation risk （降智预警）. Use when the user says 「状态检测」「测一下」「你降智了吗」or asks whether the conversation is getting too long, mixed, or error-prone. Scores 0-100, explains the basis, suggests next steps, and outputs a filled HTML dashboard when possible.
+description: Assess conversation context burden and answer-quality degradation risk （降智预警 / context-rot check). Use when the user says 「状态检测」「测一下」「你降智了吗」, "are you degrading", "context check", or asks whether the conversation is getting too long, mixed, or error-prone. Scores 0-100, explains the basis, suggests next steps, and outputs a filled HTML dashboard plus handover memo when possible. Unknown data stays unknown, never fabricated.
 version: 1.0.0
 author: Steven Cen (stevencen)
 license: MIT
