@@ -15,7 +15,7 @@ The user says "are you degrading", "context check", 「状态检测」「测一�
    `forgot` (forgot explicit requirements), `repeat_error`, `contradiction`,
    `uncorrected` (still wrong after correction), `drift` (off-task),
    `perfunctory` (perfunctory or missing requirements).
-   Every anomaly scored above 0 must cite one piece of conversation evidence.
+   Every anomaly scored above 0 must cite conversation evidence (quote or turn number) in structured form `{"severity": 1, "evidence": "turn 12 re-asked a confirmed detail"}`; evidence-free anomalies are flagged ⚠ in the report.
 
 ## Step 2: Score (0–100)
 
@@ -63,7 +63,7 @@ Seven parts, paste-ready for a new conversation: current task & goal, done, pend
 - Anomaly self-assessment cites evidence; no blanket "no anomalies".
 - Every assessment explains its basis and concrete next steps.
 - Nothing is sent externally or persistently stored.
-- Optional canary mode: if the user wants continuous monitoring, prefix each reply with a fixed marker (`ctx ok / ctx aging / ctx thin`); if it disappears or turns thin, run a full assessment proactively.
+- Canary mode is recommended on by default (user can opt out): prefix each reply with a fixed marker (`ctx ok / ctx aging / ctx thin`); if it disappears or turns thin, run a full assessment proactively.
 
 ---
 v1.2.0 · MIT © Steven Cen (stevencen) · https://github.com/cheng123760/ai-degradation-monitor

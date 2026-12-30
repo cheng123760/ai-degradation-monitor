@@ -53,8 +53,10 @@ def assess(a):
         if not isinstance(an, dict): sys.exit("error: anomalies must be an object or null")
         for k, v in an.items():
             if k not in ANOMALIES: sys.exit(f"error: unknown anomaly {k!r}")
-            if isinstance(v, bool) or not isinstance(v, int) or v not in (0, 1, 2):
-                sys.exit(f"error: anomalies.{k} must be 0, 1 or 2, got {v!r}")
+            sev = v.get("severity") if isinstance(v, dict) else v
+            if isinstance(sev, bool) or not isinstance(sev, int) or sev not in (0, 1, 2):
+                sys.exit(f"error: anomalies.{k} must be 0, 1, 2 or "
+                         f"{{severity, evidence}}, got {v!r}")
     parts, basis, known_max, raw = [], [], 0, 0.0
     pct = a.get("context_percent")
     if pct is None:
@@ -69,9 +71,16 @@ def assess(a):
         parts.append({"label": "异常表现", "score": 0, "max": 30, "unknown": True})
         basis.append("异常表现：未评估。")
     else:
-        sev = sum(max(0, min(2, int(an.get(k, 0)))) for k in ANOMALIES)
+        def _sev(v): return v.get("severity", 0) if isinstance(v, dict) else (v or 0)
+        sev = sum(_sev(an.get(k)) for k in ANOMALIES)
         s = 30 * sev / 12; raw += s; known_max += 30
-        hit = [f"{ANOMALIES[k]}({'明显' if an.get(k)==2 else '轻微'})" for k in ANOMALIES if an.get(k)]
+        hit = []
+        for k in ANOMALIES:
+            v = an.get(k)
+            if _sev(v):
+                ev = v.get("evidence") if isinstance(v, dict) else None
+                hit.append(f"{ANOMALIES[k]}({'明显' if _sev(v)==2 else '轻微'}"
+                           + (f"，证据：{ev}" if ev else "，⚠未附证据") + ")")
         parts.append({"label": "异常表现", "score": round(s, 1), "max": 30, "unknown": False})
         basis.append(f"异常表现 {s:.1f}/30：" + ("、".join(hit) if hit else "六项均未出现") + "。")
     turns, topics = a.get("turns"), a.get("topics")

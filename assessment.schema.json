@@ -1,1 +1,268 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"anomalies":{"additionalProperties":false,"description":"0 = none, 1 = mild, 2 = clear. Cite evidence in notes for anything above 0.","properties":{"contradiction":{"enum":[0,1,2]},"drift":{"enum":[0,1,2]},"forgot":{"enum":[0,1,2]},"perfunctory":{"enum":[0,1,2]},"repeat_error":{"enum":[0,1,2]},"uncorrected":{"enum":[0,1,2]}},"type":["object","null"]},"context_percent":{"description":"Real context-token usage %. null = unknown, never fabricated.","maximum":100,"minimum":0,"type":["number","null"]},"handover":{"additionalProperties":false,"properties":{"data":{"type":"string"},"done":{"type":"string"},"next":{"type":"string"},"pending":{"type":"string"},"pitfalls":{"type":"string"},"preferences":{"type":"string"},"task":{"type":"string"}},"type":"object"},"mode":{"default":"normal","enum":["loose","normal","strict"]},"notes":{"description":"Rationale and anomaly evidence.","type":"string"},"topics":{"description":"Independent topics mixed in this conversation. null = unknown.","minimum":0,"type":["number","null"]},"turns":{"description":"User-message turns in this conversation. null = unknown.","minimum":0,"type":["number","null"]}},"title":"AI Degradation Monitor assessment","type":"object"}
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "anomalies": {
+   "additionalProperties": false,
+   "description": "0 = none, 1 = mild, 2 = clear. Cite evidence in notes for anything above 0.",
+   "properties": {
+    "contradiction": {
+     "anyOf": [
+      {
+       "enum": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "severity"
+       ],
+       "properties": {
+        "severity": {
+         "enum": [
+          0,
+          1,
+          2
+         ]
+        },
+        "evidence": {
+         "type": "string",
+         "description": "Quote or turn number. Required in spirit for severity>0; report flags missing evidence."
+        }
+       }
+      }
+     ]
+    },
+    "drift": {
+     "anyOf": [
+      {
+       "enum": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "severity"
+       ],
+       "properties": {
+        "severity": {
+         "enum": [
+          0,
+          1,
+          2
+         ]
+        },
+        "evidence": {
+         "type": "string",
+         "description": "Quote or turn number. Required in spirit for severity>0; report flags missing evidence."
+        }
+       }
+      }
+     ]
+    },
+    "forgot": {
+     "anyOf": [
+      {
+       "enum": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "severity"
+       ],
+       "properties": {
+        "severity": {
+         "enum": [
+          0,
+          1,
+          2
+         ]
+        },
+        "evidence": {
+         "type": "string",
+         "description": "Quote or turn number. Required in spirit for severity>0; report flags missing evidence."
+        }
+       }
+      }
+     ]
+    },
+    "perfunctory": {
+     "anyOf": [
+      {
+       "enum": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "severity"
+       ],
+       "properties": {
+        "severity": {
+         "enum": [
+          0,
+          1,
+          2
+         ]
+        },
+        "evidence": {
+         "type": "string",
+         "description": "Quote or turn number. Required in spirit for severity>0; report flags missing evidence."
+        }
+       }
+      }
+     ]
+    },
+    "repeat_error": {
+     "anyOf": [
+      {
+       "enum": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "severity"
+       ],
+       "properties": {
+        "severity": {
+         "enum": [
+          0,
+          1,
+          2
+         ]
+        },
+        "evidence": {
+         "type": "string",
+         "description": "Quote or turn number. Required in spirit for severity>0; report flags missing evidence."
+        }
+       }
+      }
+     ]
+    },
+    "uncorrected": {
+     "anyOf": [
+      {
+       "enum": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "severity"
+       ],
+       "properties": {
+        "severity": {
+         "enum": [
+          0,
+          1,
+          2
+         ]
+        },
+        "evidence": {
+         "type": "string",
+         "description": "Quote or turn number. Required in spirit for severity>0; report flags missing evidence."
+        }
+       }
+      }
+     ]
+    }
+   },
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "context_percent": {
+   "description": "Real context-token usage %. null = unknown, never fabricated.",
+   "maximum": 100,
+   "minimum": 0,
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "handover": {
+   "additionalProperties": false,
+   "properties": {
+    "data": {
+     "type": "string"
+    },
+    "done": {
+     "type": "string"
+    },
+    "next": {
+     "type": "string"
+    },
+    "pending": {
+     "type": "string"
+    },
+    "pitfalls": {
+     "type": "string"
+    },
+    "preferences": {
+     "type": "string"
+    },
+    "task": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "mode": {
+   "default": "normal",
+   "enum": [
+    "loose",
+    "normal",
+    "strict"
+   ]
+  },
+  "notes": {
+   "description": "Rationale and anomaly evidence.",
+   "type": "string"
+  },
+  "topics": {
+   "description": "Independent topics mixed in this conversation. null = unknown.",
+   "minimum": 0,
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "turns": {
+   "description": "User-message turns in this conversation. null = unknown.",
+   "minimum": 0,
+   "type": [
+    "number",
+    "null"
+   ]
+  }
+ },
+ "title": "AI Degradation Monitor assessment",
+ "type": "object"
+}

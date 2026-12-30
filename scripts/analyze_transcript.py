@@ -34,6 +34,9 @@ def main():
                          "~/.codex/sessions, ~/.claude/projects")
     ap.add_argument("--window", type=int, default=None,
                     help="model context window in tokens, if known")
+    ap.add_argument("--save-window", action="store_true",
+                    help="persist --model + --window to ~/.config/ai-degradation-monitor.json "
+                         "(platform-confirmed limit; read before the native table)")
     ap.add_argument("--model", default=None,
                     help="model name (e.g. from 'powered by X' line); window looked up "
                          "in references/model-windows.json and ~/.config/ai-degradation-monitor.json")
@@ -67,6 +70,16 @@ def main():
         for t in texts(rec):
             chars += len(t)
             est += estimate_tokens(t)
+    if args.save_window:
+        import os
+        if not (args.model and args.window):
+            sys.exit("error: --save-window needs --model and --window")
+        cfg = Path(os.path.expanduser("~/.config/ai-degradation-monitor.json"))
+        cfg.parent.mkdir(parents=True, exist_ok=True)
+        data = json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
+        data.setdefault("model_windows", {})[args.model] = args.window
+        cfg.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"# saved {args.model} -> {args.window} in {cfg}", file=sys.stderr)
     if not args.window and args.model:
         import os
         name = args.model.lower()
