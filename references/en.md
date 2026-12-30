@@ -63,7 +63,7 @@ Seven parts, paste-ready for a new conversation: current task & goal, done, pend
 - Anomaly self-assessment cites evidence; no blanket "no anomalies".
 - Every assessment explains its basis and concrete next steps.
 - Nothing is sent externally or persistently stored.
-- Canary mode is recommended on by default (user can opt out): prefix each reply with a fixed marker (`ctx ok / ctx aging / ctx thin`); if it disappears or turns thin, run a full assessment proactively.
+- Canary mode (silent, recommended on by default, user can opt out): the agent self-rates ctx ok / aging / thin internally. While ok, show no marker at all; on aging/thin, add a one-line note at the end of the reply and run a full assessment proactively. After assessment: 🟢🟡 restate task and key requirements, continue; 🟠+ generate the handover memo and recommend a fresh conversation. Trade-off: with no visible marker there is no "marker vanished" signal; it relies on speaking up when state worsens.
 
 ---
 v1.2.0 · MIT © Steven Cen (stevencen) · https://github.com/cheng123760/ai-degradation-monitor
