@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Estimate turns and token volume from a Codex/Claude session transcript (.jsonl).
+Stdlib only, local, read-only. Token figure is a rough character-based ESTIMATE
+(~4 chars/token EN, ~1.5 chars/token CJK) — label it as such; it is not a real
+context-window reading. Output: an assessment skeleton JSON for render_dashboard.py.
+Usage: python3 analyze_transcript.py session.jsonl [--window 200000]
+"""
+import argparse, json, re, sys
+from pathlib import Path
+
+CJK = re.compile(r"[一-鿿぀-ヿ가-힯]")
+
+def estimate_tokens(text):
+    cjk = len(CJK.findall(text))
+    return round(cjk / 1.5 + (len(text) - cjk) / 4)
+
+def texts(obj):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in ("text", "content", "message", "input", "output"):
+                yield from texts(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from texts(v)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("transcript")
+    ap.add_argument("--window", type=int, default=None,
+                    help="model context window in tokens, if known")
+    args = ap.parse_args()
+    turns, chars, est = 0, 0, 0
+    for line in Path(args.transcript).read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        blob = json.dumps(rec, ensure_ascii=False)
+        role = str(rec.get("role") or rec.get("type") or "")
+        payload = rec.get("payload") or {}
+        if isinstance(payload, dict):
+            role += " " + str(payload.get("role") or payload.get("type") or "")
+        if "user" in role:
+            turns += 1
+        for t in texts(rec):
+            chars += len(t)
+            est += estimate_tokens(t)
+    pct = round(min(100, est / args.window * 100), 1) if args.window else None
+    print(json.dumps({
+        "context_percent": pct, "turns": turns or None, "topics": None,
+        "mode": "normal", "anomalies": None,
+        "notes": (f"轮数与 token 量来自会话记录解析：约 {est:,} tokens（字符粗估，非真实占用读数）"
+                  + (f"，按 {args.window:,} 窗口估算占用 {pct}%，置信度中。" if pct is not None
+                     else "，未提供窗口大小，占用率未知。")
+                  + "话题数与异常表现需 agent 自评补充。"),
+    }, ensure_ascii=False, indent=1))
+
+if __name__ == "__main__":
+    main()

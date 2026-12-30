@@ -5,6 +5,8 @@ description: Assess conversation context burden and answer-quality degradation r
 
 # AI 降智预警器 / AI Degradation Monitor
 
+> English instructions: see `references/en.md`. Assessment format: `assessment.schema.json`.
+
 评估当前对话的上下文负担与回答质量下降风险。分数是自定义风险参考，**不是**官方模型智力指标。
 
 ## 触发
@@ -50,6 +52,8 @@ description: Assess conversation context burden and answer-quality degradation r
 python3 scripts/render_dashboard.py assessment.json -o degradation-report.html
 ```
 
+可选：`scripts/analyze_transcript.py <session.jsonl> --window 200000` 可从 Codex/Claude 会话记录解析真实轮数并粗估 token 量（估算须标注）。
+
 把生成的 HTML 文件交给用户（附上或给出路径），并在对话里用三五句话汇报总分、等级、主要扣分项和建议。脚本零依赖（Python 3 标准库），所有计算本地完成。
 
 **没有 shell 的 agent**（纯聊天环境）：直接在对话里输出评分、等级、依据和建议，并附一行可导入仪表盘的检测结果：
@@ -74,4 +78,4 @@ python3 scripts/render_dashboard.py assessment.json -o degradation-report.html
 
 ---
 
-v1.1.0 · MIT © Steven Cen (stevencen) · https://github.com/cheng123760/ai-degradation-monitor
+v1.2.0 · MIT © Steven Cen (stevencen) · https://github.com/cheng123760/ai-degradation-monitor

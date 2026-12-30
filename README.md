@@ -9,6 +9,8 @@
 
 ![仪表盘预览](assets/preview.svg)
 
+▶ **[在线体验仪表盘](https://cheng123760.github.io/ai-degradation-monitor/)**（示例数据，可拖滑杆）· [评分依据](docs/SCORING.md)
+
 一个给 AI agent 用的 skill：评估当前对话的上下文负担与回答质量下降风险，百分制打分，自动输出带半圆形仪表盘的 HTML 报告和一键交接备忘录。
 
 > 分数是自定义风险参考，不是官方模型智力指标。读不到的数据标未知，禁止虚构；所有计算本地完成，不联网、不保存输入。
@@ -70,6 +72,10 @@ Manual run:
 ```bash
 python3 scripts/render_dashboard.py examples/assessment.json -o report.html
 ```
+
+## 更新日志
+
+见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 
