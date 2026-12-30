@@ -82,8 +82,16 @@ if(D){
      catch(e){ const r=document.createRange();r.selectNode($("handover"));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy");$("copy").textContent="已复制 ✓"; } }; }
  $("cardBtn").onclick=()=>{ const total=$("score").textContent, lv=$("level").textContent;
    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" font-family="sans-serif"><rect width="640" height="360" rx="24" fill="#1c1c1e"/><text x="48" y="80" font-size="26" font-weight="700" fill="#f5f5f7">AI 降智预警器</text><text x="48" y="210" font-size="110" font-weight="700" fill="#f5f5f7">${total}</text><text x="48" y="262" font-size="30" fill="#f5f5f7">${lv}</text><text x="48" y="316" font-size="17" fill="#98989f">github.com/cheng123760/ai-degradation-monitor</text></svg>`;
-   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
-   a.download="degradation-card.svg"; a.click(); };
+   const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+   const a=document.createElement("a"); a.href=url; a.download="degradation-card.svg"; a.click();
+   // Sandboxed preview iframes (no allow-downloads) silently swallow the
+   // download, so also show the card in-page for right-click/long-press save.
+   let ov=$("cardOverlay");
+   if(!ov){ ov=document.createElement("div"); ov.id="cardOverlay";
+     ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:99;padding:20px";
+     ov.innerHTML='<img style="max-width:min(640px,92vw);border-radius:16px"><div style="color:#fff;font-size:14px">右键 / 长按图片保存 · 点任意处关闭</div>';
+     ov.onclick=()=>ov.style.display="none"; document.body.appendChild(ov); }
+   ov.querySelector("img").src=url; ov.style.display="flex"; };
  let en=false;
  const EN_LEVEL={"状态良好":["Healthy","Continue as normal."],"轻度疲劳":["Mild fatigue","Re-confirm key requirements."],"需要注意":["Caution","Organize key info, prepare handover."],"高风险":["High risk","Split the task or start a new conversation."],"极限状态":["Limit","Generate handover memo first, switch conversations."]};
  const EN_BAR={"上下文占用":"Context usage","异常表现":"Anomalies","长度与话题":"Length & topics"};
