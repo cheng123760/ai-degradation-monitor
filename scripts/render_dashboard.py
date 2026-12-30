@@ -6,6 +6,8 @@ Unknown fields: use null. They are excluded and the score is rescaled,
 with confidence lowered accordingly. Never fabricate values.
 """
 import argparse, json, math, sys
+try: sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception: pass
 from datetime import datetime
 from pathlib import Path
 
@@ -105,8 +107,12 @@ def assess(a):
     if known_max == 0:
         sys.exit("error: all inputs unknown, nothing to score")
     mode = a.get("mode", "normal"); factor, mode_label = MODES.get(mode, MODES["normal"])
-    total = min(100, round(raw / known_max * 100 * factor))
+    # Cap rescaling: with little known, full proportional amplification is
+    # extreme (length-only used to reach 100). Scale against at least 50.
+    total = min(100, round(raw / max(known_max, 50) * 100 * factor))
     confidence = "高" if known_max == 100 else ("中" if known_max >= 50 else "低")
+    if a.get("context_estimated") and confidence == "高":
+        confidence = "中"  # estimated context percent is never high confidence
     if known_max < 100:
         basis.append(f"已知项满分 {known_max}/100，总分按已知项等比放大，置信度{confidence}。")
     if a.get("notes"):
@@ -116,7 +122,8 @@ def assess(a):
     for part in parts:
         label = part["label"].replace("上下文占用", "Context usage").replace("异常表现", "Anomalies").replace("长度与话题", "Length & topics")
         basis_en.append(f"{label}: {'unknown' if part['unknown'] else str(part['score']) + '/' + str(part['max'])}")
-    basis_en.append(f"Confidence: {{'高':'High','中':'Medium','低':'Low'}}[confidence]. Unknown inputs are excluded and the score rescaled; nothing is fabricated.")
+    conf_en = {"高": "High", "中": "Medium", "低": "Low"}[confidence]
+    basis_en.append(f"Confidence: {conf_en}. Unknown inputs are excluded and the score rescaled (capped); nothing is fabricated.")
     handover_text = ""
     if a.get("handover"):
         h = a["handover"]

@@ -53,3 +53,14 @@ class TestScoring(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestFieldFixes(unittest.TestCase):
+    def test_length_only_capped(self):
+        self.assertLessEqual(assess({"turns": 200, "topics": 8})["total"], 45)
+    def test_estimated_context_confidence(self):
+        d = assess({"context_percent": 43, "context_estimated": True, "turns": 58,
+                    "topics": 4, "anomalies": {"forgot": 1}})
+        self.assertEqual(d["confidence"], "中")
+    def test_basis_en_no_code(self):
+        d = assess({"context_percent": 43, "turns": 58, "topics": 4, "anomalies": {}})
+        self.assertNotIn("{", d["basis_en"])

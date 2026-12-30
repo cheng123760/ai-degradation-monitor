@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.0 — 2026-12-30
+- 解析器读 Codex token_count / Claude usage 真实用量与窗口；轮数只数真人消息
+- 读不到数据时报错退出，拒绝 0% 假绿灯
+- Windows GBK 控制台 UTF-8 输出修复
+- 缺项放大封顶；估算占用置信度上限中；英文 basis 修复
+
 ## v1.4.0 — 2026-12-30
 - 异常结构化证据 {severity, evidence}，未附证据报告标⚠
 - --save-window 持久化平台确认窗口，读取优先于原生表

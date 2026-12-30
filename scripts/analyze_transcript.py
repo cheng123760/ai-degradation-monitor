@@ -6,6 +6,8 @@ context-window reading. Output: an assessment skeleton JSON for render_dashboard
 Usage: python3 analyze_transcript.py session.jsonl [--window 200000]
 """
 import argparse, json, re, sys
+try: sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception: pass
 from pathlib import Path
 
 CJK = re.compile(r"[一-鿿぀-ヿ가-힯]")
@@ -52,6 +54,7 @@ def main():
         args.transcript = max(cands, key=os.path.getmtime)
         print(f"# transcript: {args.transcript}", file=sys.stderr)
     turns, chars, est = 0, 0, 0
+    real_tokens = real_window = None  # provider-recorded usage, when present
     for line in Path(args.transcript).read_text(encoding="utf-8", errors="ignore").splitlines():
         line = line.strip()
         if not line:
@@ -60,16 +63,47 @@ def main():
             rec = json.loads(line)
         except json.JSONDecodeError:
             continue
-        blob = json.dumps(rec, ensure_ascii=False)
-        role = str(rec.get("role") or rec.get("type") or "")
-        payload = rec.get("payload") or {}
-        if isinstance(payload, dict):
-            role += " " + str(payload.get("role") or payload.get("type") or "")
-        if "user" in role:
-            turns += 1
+        payload = rec.get("payload") if isinstance(rec.get("payload"), dict) else {}
+        # Codex: token_count events carry real usage + window. Prefer them.
+        if payload.get("type") == "token_count":
+            info = payload.get("info") or {}
+            last = info.get("last_token_usage") or {}
+            if last.get("total_tokens"):
+                real_tokens = last["total_tokens"]
+            if info.get("model_context_window"):
+                real_window = info["model_context_window"]
+        # Claude: assistant messages carry usage; last one ~= current context.
+        msg = rec.get("message") if isinstance(rec.get("message"), dict) else {}
+        usage = msg.get("usage") or {}
+        if usage.get("input_tokens"):
+            real_tokens = (usage["input_tokens"]
+                           + usage.get("cache_read_input_tokens", 0)
+                           + usage.get("cache_creation_input_tokens", 0))
+        # Turns: count human messages only, not tool results / system injections.
+        if payload.get("type") == "user_message":
+            turns += 1  # Codex event
+        elif rec.get("type") == "user" and not rec.get("isMeta"):
+            content = msg.get("content")
+            if isinstance(content, str) and content.strip():
+                turns += 1
+            elif isinstance(content, list) and any(
+                    isinstance(b, dict) and b.get("type") == "text" for b in content):
+                turns += 1
+        elif rec.get("role") == "user" and not payload:
+            turns += 1  # generic chat format
         for t in texts(rec):
             chars += len(t)
             est += estimate_tokens(t)
+    if real_window and not args.window:
+        args.window = real_window
+    if real_tokens:
+        est, estimated = real_tokens, False
+    else:
+        estimated = True
+    if est == 0:
+        sys.exit("error: no readable message text or usage data in transcript; "
+                 "refusing to report 0% (would be a false green light). "
+                 "Check the file is the right session transcript.")
     if args.save_window:
         import os
         if not (args.model and args.window):
@@ -96,10 +130,13 @@ def main():
                     break
     pct = round(min(100, est / args.window * 100), 1) if args.window else None
     print(json.dumps({
-        "context_percent": pct, "turns": turns or None, "topics": None,
+        "context_percent": pct, "context_estimated": estimated,
+        "turns": turns or None, "topics": None,
         "mode": "normal", "anomalies": None,
-        "notes": (f"轮数与 token 量来自会话记录解析：约 {est:,} tokens（字符粗估下限：不含系统提示/工具定义/图片，真实占用只会更高）"
-                  + (f"，按 {args.window:,} 窗口估算占用至少 {pct}%，置信度中；若平台窗口小于原生值，占用与分数都会更高。" if pct is not None
+        "notes": (f"轮数与 token 量来自会话记录解析：约 {est:,} tokens"
+                  + ("（字符粗估下限：不含系统提示/工具定义/图片，真实占用只会更高）" if estimated
+                     else "（会话记录中的真实用量）")
+                  + (f"，按 {args.window:,} 窗口{'估算占用至少' if estimated else '占用'} {pct}%" + ("，置信度中；若平台窗口小于原生值，占用与分数都会更高。" if estimated else "。") if pct is not None
                      else "，未提供窗口大小，占用率未知。")
                   + "话题数与异常表现需 agent 自评补充。"),
     }, ensure_ascii=False, indent=1))
